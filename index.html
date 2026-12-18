@@ -5,434 +5,389 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Clear Shot Reveal</title>
   <style>
-    :root {
-      --bg: #070913;
-      --panel: rgba(14, 19, 38, 0.86);
-      --border: rgba(120, 210, 255, 0.35);
-      --cyan: #38f2ff;
-      --pink: #ff4fd8;
-      --gold: #ffd166;
-      --text: #eef6ff;
-    }
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      overflow: hidden;
-    }
-    .app {
+      min-height: 100vh;
+      background: #0d1017;
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
-      height: 100dvh;
-      padding: 10px;
-      gap: 8px;
-      background: radial-gradient(circle at top, #131c3d 0%, var(--bg) 70%);
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
     }
     .hud {
+      width: 100%;
+      max-width: 440px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .hud-item { display: flex; flex-direction: column; gap: 2px; }
-    .hud-label { opacity: 0.72; font-size: 10px; text-transform: uppercase; }
-    .hud-val { font-weight: 700; color: var(--cyan); font-size: 14px; }
-    .bar-wrap {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .pill {
+      background: #171b26;
+      border: 1px solid #2b3246;
       border-radius: 10px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      padding: 8px;
+      text-align: center;
       font-size: 12px;
     }
-    .bar-track {
-      flex: 1;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.1);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
-      transition: width 0.18s ease;
-    }
-    .stage {
+    .pill strong { display: block; font-size: 15px; color: #4ade80; margin-top: 2px; }
+    .arena-wrap {
       position: relative;
-      flex: 1;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      box-shadow: 0 0 28px rgba(56, 242, 255, 0.14);
-      background: #0b0f22;
-    }
-    #bgCanvas, #fxCanvas {
-      position: absolute;
-      inset: 0;
       width: 100%;
-      height: 100%;
-      display: block;
+      max-width: 440px;
+      aspect-ratio: 3 / 4;
+      background: #141923;
+      border: 1px solid #2b3246;
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: none;
     }
-    #bgCanvas { transition: filter 0.2s ease; }
-    .controls {
+    canvas { width: 100%; height: 100%; display: block; }
+    .bottom-bar {
+      width: 100%;
+      max-width: 440px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
     }
-    button, label.btn {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 600;
+    button.ctrl {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #333c54;
+      background: #1c2230;
+      color: #fff;
+      font-weight: 700;
       cursor: pointer;
     }
-    button:active, label.btn:active { transform: scale(0.97); }
-    input[type="file"] { display: none; }
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      display: flex;
-      flex-direction: column;
+      display: none;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: rgba(7, 9, 19, 0.72);
-      backdrop-filter: blur(6px);
-      text-align: center;
-      padding: 20px;
+      background: rgba(5, 8, 14, 0.82);
+      z-index: 50;
+      padding: 16px;
     }
-    .overlay.hidden { display: none; }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #161b28;
+      border: 1px solid #2f3852;
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+    }
+    .card h2 { margin: 6px 0; }
+    .card p { margin: 8px 0 18px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
     .primary {
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      color: #070913;
-      border: none;
-      padding: 12px 22px;
-      font-size: 15px;
-      font-weight: 800;
+      width: 100%;
+      padding: 13px;
+      border: 0;
       border-radius: 12px;
+      background: #22c55e;
+      color: #06120a;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .shake { animation: shake 0.22s linear; }
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 3px); }
+      75% { transform: translate(5px, -3px); }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="hud">
-      <div class="hud-item"><span class="hud-label">Level</span><span class="hud-val" id="lvl">1 / 10</span></div>
-      <div class="hud-item"><span class="hud-label">Score</span><span class="hud-val" id="score">0</span></div>
-      <div class="hud-item"><span class="hud-label">Hits</span><span class="hud-val" id="hits">0 / 10</span></div>
-      <div class="hud-item"><span class="hud-label">Combo</span><span class="hud-val" id="combo">x1</span></div>
-    </div>
+  <div class="hud">
+    <div class="pill">Level<strong id="hud-level">1</strong></div>
+    <div class="pill">Clear<strong id="hud-clear">0%</strong></div>
+    <div class="pill">Time<strong id="hud-time">35s</strong></div>
+    <div class="pill">Best<strong id="hud-best">0</strong></div>
+  </div>
 
-    <div class="bar-wrap">
-      <span>Reveal</span>
-      <div class="bar-track"><div class="bar-fill" id="bar"></div></div>
-      <span id="pct">0%</span>
-    </div>
+  <div class="arena-wrap" id="arena-wrap">
+    <canvas id="game" width="600" height="800"></canvas>
+  </div>
 
-    <div class="stage" id="stage">
-      <canvas id="bgCanvas"></canvas>
-      <canvas id="fxCanvas"></canvas>
-      <div class="overlay" id="overlay">
-        <h2 style="margin:0;">Clear Shot Reveal</h2>
-        <p style="margin:0;opacity:.85;font-size:13px;">টার্গেটে ট্যাপ করুন — লেভেল বাড়ার সাথে সাথে ব্যাকগ্রাউন্ড স্পষ্ট হবে।</p>
-        <button class="primary" id="startBtn">গেম শুরু করুন</button>
-      </div>
-    </div>
+  <div class="bottom-bar">
+    <button class="ctrl" id="btn-restart">Restart Level</button>
+    <button class="ctrl" id="btn-reset-all">Reset Save</button>
+  </div>
 
-    <div class="controls">
-      <button id="themeBtn">থিম বদলান</button>
-      <label class="btn" for="fileInput">নিজের ছবি দিন</label>
-      <input type="file" id="fileInput" accept="image/*" />
-      <button id="soundBtn">সাউন্ড: ON</button>
-      <button id="resetBtn">রিসেট</button>
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <div id="ov-stars" style="font-size:30px;">⭐⭐⭐</div>
+      <h2 id="ov-title">Level Clear!</h2>
+      <p id="ov-desc"></p>
+      <button class="primary" id="ov-btn">Next Level →</button>
     </div>
   </div>
 
   <script>
-    const bgCanvas = document.getElementById('bgCanvas');
-    const fxCanvas = document.getElementById('fxCanvas');
-    const bgCtx = bgCanvas.getContext('2d');
-    const fxCtx = fxCanvas.getContext('2d');
-    const stage = document.getElementById('stage');
+    (() => {
+      const STORAGE_KEY = 'clearshot_save_v2';
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const wrap = document.getElementById('arena-wrap');
 
-    const MAX_LEVEL = 10;
-    const HITS_PER_LEVEL = 10;
-    const TOTAL_HITS = MAX_LEVEL * HITS_PER_LEVEL;
+      const hudLevel = document.getElementById('hud-level');
+      const hudClear = document.getElementById('hud-clear');
+      const hudTime  = document.getElementById('hud-time');
+      const hudBest  = document.getElementById('hud-best');
 
-    let state = {
-      running: false,
-      level: 1,
-      score: 0,
-      totalHits: 0,
-      combo: 1,
-      themeIdx: 0,
-      soundOn: true,
-      targets: [],
-      particles: [],
-      popups: [],
-      customImg: null,
-      spawnTimer: 0
-    };
+      const overlay = document.getElementById('overlay');
+      const ovStars = document.getElementById('ov-stars');
+      const ovTitle = document.getElementById('ov-title');
+      const ovDesc  = document.getElementById('ov-desc');
+      const ovBtn   = document.getElementById('ov-btn');
 
-    const themes = [
-      { a: '#38f2ff', b: '#ff4fd8', title: 'NEON MUSA' },
-      { a: '#ffd166', b: '#06d6a0', title: 'SOLAR AURA' }
-    ];
-
-    let audioCtx = null;
-    function beep(freq = 640, dur = 0.08) {
-      if (!state.soundOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (_) {}
-    }
-
-    function resize() {
-      const rect = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      for (const c of [bgCanvas, fxCanvas]) {
-        c.width = rect.width * dpr;
-        c.height = rect.height * dpr;
-        const ctx = c.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      drawBackground();
-    }
-
-    function drawBackground() {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      const progress = Math.min(state.totalHits / TOTAL_HITS, 1);
-      const blurPx = (1 - progress) * 28;
-      bgCtx.clearRect(0, 0, w, h);
-      bgCtx.save();
-      bgCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
-
-      if (state.customImg) {
-        const img = state.customImg;
-        const scale = Math.max(w / img.width, h / img.height);
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        bgCtx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      } else {
-        const t = themes[state.themeIdx % themes.length];
-        const g = bgCtx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, '#141b3a');
-        g.addColorStop(0.5, '#261844');
-        g.addColorStop(1, '#0b1024');
-        bgCtx.fillStyle = g;
-        bgCtx.fillRect(0, 0, w, h);
-
-        // Stylized portrait silhouette + neon rings
-        bgCtx.strokeStyle = t.a;
-        bgCtx.lineWidth = 4;
-        bgCtx.beginPath();
-        bgCtx.arc(w / 2, h * 0.36, Math.min(w, h) * 0.16, 0, Math.PI * 2);
-        bgCtx.stroke();
-
-        bgCtx.fillStyle = t.b + '55';
-        bgCtx.beginPath();
-        bgCtx.ellipse(w / 2, h * 0.72, Math.min(w, h) * 0.28, Math.min(w, h) * 0.22, 0, 0, Math.PI * 2);
-        bgCtx.fill();
-
-        bgCtx.fillStyle = 'rgba(255,255,255,0.16)';
-        bgCtx.font = '700 22px system-ui';
-        bgCtx.textAlign = 'center';
-        bgCtx.fillText(t.title, w / 2, h * 0.92);
-      }
-      bgCtx.restore();
-    }
-
-    function spawnTarget() {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      const r = Math.max(24, Math.min(38, w * 0.075));
-      const pad = r + 16;
-      const x = pad + Math.random() * Math.max(20, w - pad * 2);
-      const y = pad + Math.random() * Math.max(20, h - pad * 2);
-      const speed = 0.6 + state.level * 0.22;
-      const angle = Math.random() * Math.PI * 2;
-      state.targets.push({
-        x, y, r,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 1,
-        pts: Math.random() < 0.25 ? 200 : 100
-      });
-    }
-
-    function updateHud() {
-      const progress = Math.min(state.totalHits / TOTAL_HITS, 1);
-      document.getElementById('lvl').textContent = `${state.level} / ${MAX_LEVEL}`;
-      document.getElementById('score').textContent = state.score;
-      const inLevelHits = state.totalHits % HITS_PER_LEVEL;
-      document.getElementById('hits').textContent = `${inLevelHits} / ${HITS_PER_LEVEL}`;
-      document.getElementById('combo').textContent = `x${state.combo}`;
-      document.getElementById('bar').style.width = `${(progress * 100).toFixed(1)}%`;
-      document.getElementById('pct').textContent = `${Math.round(progress * 100)}%`;
-    }
-
-    function loop() {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      fxCtx.clearRect(0, 0, w, h);
-
-      if (state.running) {
-        state.spawnTimer--;
-        const maxTargets = Math.min(6, 2 + Math.floor(state.level / 2));
-        if (state.spawnTimer <= 0 && state.targets.length < maxTargets) {
-          spawnTarget();
-          state.spawnTimer = Math.max(18, 46 - state.level * 3);
-        }
-      }
-
-      for (let i = state.targets.length - 1; i >= 0; i--) {
-        const t = state.targets[i];
-        t.x += t.vx;
-        t.y += t.vy;
-        if (t.x < t.r || t.x > w - t.r) t.vx *= -1;
-        if (t.y < t.r || t.y > h - t.r) t.vy *= -1;
-        t.life -= 0.0045;
-        if (t.life <= 0) {
-          state.targets.splice(i, 1);
-          state.combo = 1;
-          updateHud();
-          continue;
-        }
-        const color = t.pts === 200 ? '#ffd166' : '#38f2ff';
-        fxCtx.save();
-        fxCtx.strokeStyle = color;
-        fxCtx.lineWidth = 3;
-        fxCtx.beginPath();
-        fxCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-        fxCtx.stroke();
-        fxCtx.beginPath();
-        fxCtx.arc(t.x, t.y, t.r * 0.45, 0, Math.PI * 2);
-        fxCtx.stroke();
-        fxCtx.fillStyle = '#ff4fd8';
-        fxCtx.beginPath();
-        fxCtx.arc(t.x, t.y, 4, 0, Math.PI * 2);
-        fxCtx.fill();
-        fxCtx.restore();
-      }
-
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx; p.y += p.vy; p.alpha -= 0.04;
-        if (p.alpha <= 0) { state.particles.splice(i, 1); continue; }
-        fxCtx.globalAlpha = p.alpha;
-        fxCtx.fillStyle = p.color;
-        fxCtx.beginPath();
-        fxCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-        fxCtx.fill();
-        fxCtx.globalAlpha = 1;
-      }
-
-      for (let i = state.popups.length - 1; i >= 0; i--) {
-        const pop = state.popups[i];
-        pop.y -= 1.2; pop.alpha -= 0.025;
-        if (pop.alpha <= 0) { state.popups.splice(i, 1); continue; }
-        fxCtx.globalAlpha = pop.alpha;
-        fxCtx.fillStyle = '#ffd166';
-        fxCtx.font = '800 15px system-ui';
-        fxCtx.fillText(pop.text, pop.x, pop.y);
-        fxCtx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(loop);
-    }
-
-    fxCanvas.addEventListener('pointerdown', (e) => {
-      if (!state.running) return;
-      const rect = fxCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-
-      for (let i = state.targets.length - 1; i >= 0; i--) {
-        const t = state.targets[i];
-        if (Math.hypot(px - t.x, py - t.y) <= t.r + 10) {
-          state.targets.splice(i, 1);
-          const gained = t.pts * state.combo;
-          state.score += gained;
-          state.combo = Math.min(5, state.combo + 1);
-          if (state.totalHits < TOTAL_HITS) state.totalHits++;
-          state.level = Math.min(MAX_LEVEL, Math.floor(state.totalHits / HITS_PER_LEVEL) + 1);
-
-          for (let k = 0; k < 14; k++) {
-            const a = Math.random() * Math.PI * 2;
-            const sp = 1.5 + Math.random() * 4;
-            state.particles.push({ x: t.x, y: t.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, alpha: 1, color: '#38f2ff' });
-          }
-          state.popups.push({ x: t.x, y: t.y, text: `+${gained}`, alpha: 1 });
-          beep(520 + state.combo * 90, 0.07);
-          drawBackground();
-          updateHud();
-          return;
-        }
-      }
-      state.combo = 1;
-      updateHud();
-    });
-
-    document.getElementById('startBtn').onclick = () => {
-      state.running = true;
-      document.getElementById('overlay').classList.add('hidden');
-      spawnTarget();
-      spawnTarget();
-    };
-    document.getElementById('themeBtn').onclick = () => {
-      state.customImg = null;
-      state.themeIdx++;
-      drawBackground();
-    };
-    document.getElementById('soundBtn').onclick = (e) => {
-      state.soundOn = !state.soundOn;
-      e.target.textContent = `সাউন্ড: ${state.soundOn ? 'ON' : 'OFF'}`;
-    };
-    document.getElementById('resetBtn').onclick = () => {
-      state.level = 1; state.score = 0; state.totalHits = 0; state.combo = 1; state.targets = [];
-      drawBackground();
-      updateHud();
-    };
-    document.getElementById('fileInput').onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => { state.customImg = img; drawBackground(); };
-        img.src = reader.result;
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+        level: 1, score: 0, best: 0, streak: 0
       };
-      reader.readAsDataURL(file);
-    };
 
-    window.addEventListener('resize', resize);
-    resize();
-    updateHud();
-    loop();
+      const GRID = 12; // 12x12 = 144 cells
+      let cells = new Uint8Array(GRID * GRID);
+      let decoys = [];
+      let cfg = null;
+      let shots = 0;
+      let timeLeft = 35;
+      let cleared = false;
+      let gameOver = false;
+      let timerId = null;
+      let rafId = null;
+      let targetPos = { x: 300, y: 400, vx: 0, vy: 0, r: 95 };
+
+      function save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        hudBest.textContent = saved.best;
+      }
+
+      function getConfig(level) {
+        return {
+          level,
+          timeLimit: Math.max(12, 35 - (level - 1) * 2),
+          brushRadius: Math.max(46, 86 - (level - 1) * 4),
+          targetRadius: Math.max(52, 100 - (level - 1) * 5),
+          speed: level >= 3 ? Math.min(3.8, (level - 2) * 0.55) : 0,
+          decoys: level >= 5 ? Math.min(4, level - 4) : 0
+        };
+      }
+
+      function startLevel(level) {
+        cfg = getConfig(level);
+        cells.fill(0);
+        shots = 0;
+        timeLeft = cfg.timeLimit;
+        cleared = false;
+        gameOver = false;
+        overlay.style.display = 'none';
+
+        targetPos = {
+          x: 150 + Math.random() * 300,
+          y: 200 + Math.random() * 400,
+          vx: (Math.random() < 0.5 ? -1 : 1) * cfg.speed,
+          vy: (Math.random() < 0.5 ? -1 : 1) * cfg.speed * 0.7,
+          r: cfg.targetRadius
+        };
+
+        decoys = Array.from({ length: cfg.decoys }, () => ({
+          x: 90 + Math.random() * 420,
+          y: 120 + Math.random() * 560,
+          r: Math.max(30, cfg.targetRadius * 0.58),
+          vx: (Math.random() < 0.5 ? -1 : 1) * (cfg.speed * 0.9 || 1.2),
+          vy: (Math.random() < 0.5 ? -1 : 1) * (cfg.speed * 0.9 || 1.2)
+        }));
+
+        hudLevel.textContent = cfg.level;
+        hudClear.textContent = '0%';
+        hudTime.textContent = `${timeLeft}s`;
+        hudBest.textContent = saved.best;
+
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          if (cleared || gameOver) return;
+          timeLeft -= 1;
+          hudTime.textContent = `${Math.max(0, timeLeft)}s`;
+          if (timeLeft <= 0) {
+            gameOver = true;
+            saved.streak = 0;
+            save();
+            showModal(
+              '⏰ Time Up!',
+              `Level ${cfg.level} শেষ করতে পারেননি। Streak রিসেট হয়েছে।`,
+              'Retry Level',
+              () => startLevel(cfg.level),
+              '☆☆☆'
+            );
+          }
+        }, 1000);
+      }
+
+      function showModal(title, desc, btnText, onClick, stars) {
+        ovStars.textContent = stars;
+        ovTitle.textContent = title;
+        ovDesc.innerHTML = desc;
+        ovBtn.textContent = btnText;
+        ovBtn.onclick = onClick;
+        overlay.style.display = 'flex';
+      }
+
+      function revealAt(px, py) {
+        if (cleared || gameOver) return;
+        shots += 1;
+
+        // Decoy hit check (penalty)
+        for (const d of decoys) {
+          const dist = Math.hypot(px - d.x, py - d.y);
+          if (dist < d.r) {
+            timeLeft = Math.max(0, timeLeft - 3);
+            hudTime.textContent = `${timeLeft}s`;
+            wrap.classList.remove('shake');
+            void wrap.offsetWidth;
+            wrap.classList.add('shake');
+            return;
+          }
+        }
+
+        const cellW = canvas.width / GRID;
+        const cellH = canvas.height / GRID;
+        const rCells = Math.max(1, Math.ceil(cfg.brushRadius / cellW));
+
+        const cx = Math.floor(px / cellW);
+        const cy = Math.floor(py / cellH);
+
+        for (let y = cy - rCells; y <= cy + rCells; y++) {
+          for (let x = cx - rCells; x <= cx + rCells; x++) {
+            if (x >= 0 && x < GRID && y >= 0 && y < GRID) {
+              const dist = Math.hypot((x + 0.5) * cellW - px, (y + 0.5) * cellH - py);
+              if (dist <= cfg.brushRadius) {
+                cells[y * GRID + x] = 1;
+              }
+            }
+          }
+        }
+
+        let opened = 0;
+        for (let i = 0; i < cells.length; i++) if (cells[i]) opened++;
+        const pct = Math.min(100, Math.round((opened / cells.length) * 100));
+        hudClear.textContent = `${pct}%`;
+
+        if (pct >= 100) {
+          cleared = true;
+          clearInterval(timerId);
+          saved.streak += 1;
+          const stars = shots <= 14 ? 3 : shots <= 24 ? 2 : 1;
+          const earned = cfg.level * 100 + timeLeft * 10 + saved.streak * 25;
+          saved.score += earned;
+          if (saved.score > saved.best) saved.best = saved.score;
+          saved.level = cfg.level + 1;
+          save();
+
+          const nextCfg = getConfig(saved.level);
+          showModal(
+            `Level ${cfg.level} Clear!`,
+            `+${earned} pts • Streak: ${saved.streak}x • Best: ${saved.best}<br>` +
+            `<span style="color:#fbbf24;">Next: ${nextCfg.timeLimit}s • Speed ${nextCfg.speed.toFixed(1)} • Decoys ${nextCfg.decoys}</span>`,
+            `Next Level (${saved.level}) →`,
+            () => startLevel(saved.level),
+            '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
+          );
+        }
+      }
+
+      function updateAndDraw() {
+        if (cfg && !cleared && !gameOver) {
+          targetPos.x += targetPos.vx;
+          targetPos.y += targetPos.vy;
+          if (targetPos.x < targetPos.r || targetPos.x > canvas.width - targetPos.r) targetPos.vx *= -1;
+          if (targetPos.y < targetPos.r || targetPos.y > canvas.height - targetPos.r) targetPos.vy *= -1;
+
+          for (const d of decoys) {
+            d.x += d.vx;
+            d.y += d.vy;
+            if (d.x < d.r || d.x > canvas.width - d.r) d.vx *= -1;
+            if (d.y < d.r || d.y > canvas.height - d.r) d.vy *= -1;
+          }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background grid
+        ctx.fillStyle = '#111622';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Target
+        if (cfg) {
+          ctx.beginPath();
+          ctx.arc(targetPos.x, targetPos.y, targetPos.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+
+          // Decoys (red penalty targets)
+          for (const d of decoys) {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+          }
+
+          // Fog tiles
+          const cellW = canvas.width / GRID;
+          const cellH = canvas.height / GRID;
+          for (let y = 0; y < GRID; y++) {
+            for (let x = 0; x < GRID; x++) {
+              if (!cells[y * GRID + x]) {
+                ctx.fillStyle = '#232a3d';
+                ctx.fillRect(x * cellW, y * cellH, cellW - 1, cellH - 1);
+              }
+            }
+          }
+        }
+
+        rafId = requestAnimationFrame(updateAndDraw);
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      let pointerDown = false;
+      canvas.addEventListener('pointerdown', (e) => {
+        pointerDown = true;
+        const p = getCanvasPoint(e);
+        revealAt(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerDown) return;
+        const p = getCanvasPoint(e);
+        revealAt(p.x, p.y);
+      });
+      window.addEventListener('pointerup', () => { pointerDown = false; });
+
+      document.getElementById('btn-restart').onclick = () => startLevel(cfg ? cfg.level : 1);
+      document.getElementById('btn-reset-all').onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        saved.level = 1; saved.score = 0; saved.best = 0; saved.streak = 0;
+        save();
+        startLevel(1);
+      };
+
+      startLevel(saved.level);
+      updateAndDraw();
+    })();
   </script>
 </body>
 </html>
